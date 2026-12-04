@@ -134,7 +134,7 @@ const exchanges = [
 
         <!-- Scene 0: Hero -->
         <section
-          class="bots-scale__scene"
+          class="bots-scale__scene bots-scale__scene--hero"
           :style="sceneStyle(0, 0, 0.12, 0.2)"
         >
           <div class="bots-scale__shell bots-scale__shell--hero">
@@ -167,24 +167,14 @@ const exchanges = [
               class="bots-scale__visual"
               aria-hidden="true"
             >
-              <div class="bots-glow bots-glow--violet">
-                <div class="bots-mock">
-                  <div class="bots-mock__chrome">
-                    <div class="bots-mock__dots"><i /><i /><i /></div>
-                    <span>Bot dashboard</span>
-                    <span class="bots-mock__pill">Live</span>
-                  </div>
-                  <div
-                    v-for="row in ['ETHUSDT +12.4%', 'BTCUSDT +4.8%', 'SOLUSDT +9.1%']"
-                    :key="row"
-                    class="bots-mock__row"
-                  >
-                    <span class="bots-mock__status" />
-                    <strong>{{ row.split(' ')[0] }}</strong>
-                    <em>{{ row.split(' ')[1] }}</em>
-                  </div>
-                </div>
-              </div>
+              <img
+                class="bots-scale__art"
+                src="/img/pages/bot-overview.webp"
+                width="960"
+                height="768"
+                fetchpriority="high"
+                alt=""
+              >
             </div>
           </div>
         </section>
@@ -416,6 +406,10 @@ const exchanges = [
   transition: none;
 }
 
+.bots-scale__scene--hero {
+  mix-blend-mode: screen;
+}
+
 .bots-scale__shell {
   width: min(1120px, calc(100% - 56px));
   margin: 0 auto;
@@ -466,7 +460,7 @@ const exchanges = [
 }
 
 .bots-scale__copy h1 {
-  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
 }
 
 .bots-scale__header h2,
@@ -493,95 +487,14 @@ const exchanges = [
 }
 
 .bots-scale__visual {
-  min-height: 280px;
+  width: min(100%, 500px);
+  justify-self: center;
 }
 
-.bots-glow {
-  position: relative;
-  --glow: rgb(139 92 246 / 42%);
-}
-
-.bots-glow::before {
-  content: '';
-  position: absolute;
-  inset: -16% -10%;
-  border-radius: 40%;
-  background: radial-gradient(circle, var(--glow), transparent 68%);
-  filter: blur(24px);
-  pointer-events: none;
-}
-
-.bots-glow > .bots-mock {
-  position: relative;
-  padding: 18px;
-  border-radius: 22px;
-  background:
-    linear-gradient(165deg, rgb(18 18 28 / 96%), rgb(8 8 14 / 98%));
-  border: 1px solid rgb(255 255 255 / 10%);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
-}
-
-.bots-mock__chrome {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  color: rgb(255 255 255 / 50%);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.bots-mock__dots {
-  display: flex;
-  gap: 5px;
-}
-
-.bots-mock__dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 16%);
-}
-
-.bots-mock__pill {
-  margin-left: auto;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgb(74 222 128 / 14%);
-  color: #4ade80;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-}
-
-.bots-mock__row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-top: 8px;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 3.5%);
-  border: 1px solid rgb(255 255 255 / 6%);
-}
-
-.bots-mock__status {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 10px rgb(74 222 128 / 55%);
-}
-
-.bots-mock__row strong {
-  font-size: 0.9rem;
-}
-
-.bots-mock__row em {
-  font-style: normal;
-  color: #4ade80;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.bots-scale__art {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .bots-caps {
@@ -763,8 +676,16 @@ const exchanges = [
     width: calc(100% - 40px);
   }
 
+  .bots-scale__shell--hero {
+    gap: clamp(12px, 3svh, 28px);
+  }
+
+  .bots-scale__copy h1 {
+    font-size: clamp(1.75rem, 8.6vw, 2.4rem);
+  }
+
   .bots-scale__visual {
-    display: none;
+    width: min(100%, 340px, 36svh);
   }
 
   .bots-caps,
@@ -816,10 +737,6 @@ const exchanges = [
 
   .bots-scale__progress {
     display: none;
-  }
-
-  .bots-scale__visual {
-    display: block;
   }
 }
 </style>
