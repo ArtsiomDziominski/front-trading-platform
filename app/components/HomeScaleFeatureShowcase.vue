@@ -4,7 +4,7 @@ const appPath = useAppPath()
 
 const features = computed(() => [
   {
-    icon: 'i-lucide-bot',
+    iconImage: '/img/home/bot-mascot.webp',
     titleKey: 'home.scale_feature_bots_title',
     descKey: 'home.scale_feature_bots_desc',
     linkKey: 'home.scale_learn_more',
@@ -74,7 +74,15 @@ const features = computed(() => [
         <div class="scale-feature__shell">
           <div class="scale-feature__copy">
             <div class="scale-feature__icon">
-              <UIcon :name="feature.icon" />
+              <img
+                v-if="feature.iconImage"
+                :src="feature.iconImage"
+                width="34"
+                height="34"
+                loading="lazy"
+                alt=""
+              >
+              <UIcon v-else :name="feature.icon" />
             </div>
             <h2>{{ $t(feature.titleKey) }}</h2>
             <p>{{ $t(feature.descKey) }}</p>
