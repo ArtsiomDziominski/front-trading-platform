@@ -1,10 +1,10 @@
 <script setup lang="ts">
 const steps = [
-  { icon: 'i-lucide-plug', titleKey: 'home.lifecycle_connect', tone: 'a' },
-  { icon: 'i-lucide-key-round', titleKey: 'home.lifecycle_configure', tone: 'b' },
-  { icon: 'i-lucide-bot', titleKey: 'home.lifecycle_create', tone: 'c' },
-  { icon: 'i-lucide-activity', titleKey: 'home.lifecycle_monitor', tone: 'd' },
-  { icon: 'i-lucide-rocket', titleKey: 'home.lifecycle_trade', tone: 'e' },
+  { titleKey: 'home.lifecycle_connect', artworkPosition: '0% 0%' },
+  { titleKey: 'home.lifecycle_configure', artworkPosition: '50% 0%' },
+  { titleKey: 'home.lifecycle_create', artworkPosition: '100% 0%' },
+  { titleKey: 'home.lifecycle_monitor', artworkPosition: '0% 100%' },
+  { titleKey: 'home.lifecycle_trade', artworkPosition: '50% 100%' },
 ] as const
 </script>
 
@@ -20,17 +20,12 @@ const steps = [
           v-for="step in steps"
           :key="step.titleKey"
           class="scale-lifecycle__step"
-          :class="`scale-lifecycle__step--${step.tone}`"
         >
           <div
-            class="scale-lifecycle__hex"
+            class="scale-lifecycle__art"
+            :style="{ backgroundPosition: step.artworkPosition }"
             aria-hidden="true"
-          >
-            <UIcon
-              :name="step.icon"
-              class="scale-lifecycle__icon"
-            />
-          </div>
+          />
           <span>{{ $t(step.titleKey) }}</span>
         </li>
       </ol>
@@ -74,10 +69,9 @@ const steps = [
 .scale-lifecycle__step {
   position: relative;
   display: grid;
-  gap: 14px;
+  gap: 4px;
   justify-items: center;
-  min-height: 132px;
-  padding: 28px 12px 22px;
+  padding: 14px 12px 20px;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 18px 50%);
   background:
     linear-gradient(180deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
@@ -93,41 +87,13 @@ const steps = [
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 18px 50%);
 }
 
-.scale-lifecycle__hex {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
-  background: linear-gradient(145deg, rgb(129 140 248 / 55%), rgb(168 85 247 / 35%));
-  box-shadow: 0 0 28px rgb(129 140 248 / 35%);
-}
-
-.scale-lifecycle__step--a .scale-lifecycle__hex {
-  background: linear-gradient(145deg, #60a5fa, #818cf8);
-}
-
-.scale-lifecycle__step--b .scale-lifecycle__hex {
-  background: linear-gradient(145deg, #818cf8, #a78bfa);
-}
-
-.scale-lifecycle__step--c .scale-lifecycle__hex {
-  background: linear-gradient(145deg, #a78bfa, #c084fc);
-}
-
-.scale-lifecycle__step--d .scale-lifecycle__hex {
-  background: linear-gradient(145deg, #c084fc, #e879f9);
-}
-
-.scale-lifecycle__step--e .scale-lifecycle__hex {
-  background: linear-gradient(145deg, #38bdf8, #818cf8);
-}
-
-.scale-lifecycle__icon {
-  width: 22px;
-  height: 22px;
-  color: #fff;
-  filter: drop-shadow(0 0 8px rgb(255 255 255 / 45%));
+.scale-lifecycle__art {
+  width: clamp(100px, 12vw, 144px);
+  aspect-ratio: 1;
+  background-image: url('/img/home/trading-lifecycle.webp');
+  background-repeat: no-repeat;
+  background-size: 300% 200%;
+  mix-blend-mode: screen;
 }
 
 .scale-lifecycle__step span {
@@ -147,12 +113,16 @@ const steps = [
   .scale-lifecycle__step:last-child {
     clip-path: none;
     border-radius: 16px;
-    min-height: auto;
     grid-template-columns: auto 1fr;
+    gap: 14px;
     justify-items: start;
     align-items: center;
-    padding: 16px 18px;
+    padding: 8px 18px;
     text-align: left;
+  }
+
+  .scale-lifecycle__art {
+    width: 80px;
   }
 }
 </style>
