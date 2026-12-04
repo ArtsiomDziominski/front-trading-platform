@@ -13,12 +13,22 @@ const { articles, status, error, refresh } = useArticleList()
   <main class="page-section">
     <div class="container blog-container">
       <header class="blog-header">
-        <h1 class="section-title">
-          {{ $t('blog.title') }}
-        </h1>
-        <p class="section-subtitle">
-          {{ $t('blog.subtitle') }}
-        </p>
+        <div>
+          <h1 class="section-title">
+            {{ $t('blog.title') }}
+          </h1>
+          <p class="section-subtitle">
+            {{ $t('blog.subtitle') }}
+          </p>
+        </div>
+        <img
+          class="blog-header__art"
+          src="/img/pages/trading-blog.webp"
+          width="560"
+          height="448"
+          decoding="async"
+          alt=""
+        >
       </header>
 
       <div v-if="articles.length" class="blog-list">
@@ -49,7 +59,22 @@ const { articles, status, error, refresh } = useArticleList()
 }
 
 .blog-header {
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(35%, 280px);
+  align-items: center;
+  gap: clamp(8px, 3vw, 28px);
+  margin-bottom: 24px;
+}
+
+.blog-header .section-subtitle {
+  margin-bottom: 0;
+}
+
+.blog-header__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
 }
 
 .blog-list {
