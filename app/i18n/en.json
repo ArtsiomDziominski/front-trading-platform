@@ -1541,6 +1541,8 @@
     "error_unknown": "An error occurred",
     "error_required": "Required field",
     "error_email_invalid": "Invalid email format",
+    "error_banned": "Your account has been banned by an administrator.",
+    "error_banned_reason": "Your account has been banned by an administrator. Reason: {reason}",
     "error_password_min": "Password must be at least 8 characters"
   },
   "common": {
