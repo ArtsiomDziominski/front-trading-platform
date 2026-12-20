@@ -16,9 +16,17 @@ usePageSeo({
 <template>
   <main class="page-section">
     <div class="container">
-      <div class="section-header">
+      <header class="exchanges-header">
         <h1 class="section-title">{{ $t('exchanges.subtitle') }}</h1>
-      </div>
+        <img
+          class="exchanges-header__art"
+          src="/img/pages/exchange-platforms.webp"
+          width="800"
+          height="640"
+          decoding="async"
+          alt=""
+        >
+      </header>
 
       <div class="grid-2cols">
           <ExchangeCard
@@ -48,8 +56,31 @@ usePageSeo({
 </template>
 
 <style scoped>
-.section-header {
-  text-align: center;
-  margin-bottom: 36px;
+.exchanges-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44%, 390px);
+  align-items: center;
+  gap: clamp(16px, 5vw, 64px);
+  margin-bottom: 28px;
+}
+
+.exchanges-header__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 620px) {
+  .exchanges-header {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .exchanges-header__art {
+    width: min(100%, 256px);
+  }
 }
 </style>

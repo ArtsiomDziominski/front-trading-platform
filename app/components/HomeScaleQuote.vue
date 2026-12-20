@@ -4,7 +4,13 @@
       <blockquote class="scale-quote__card">
         <div class="scale-quote__brand">
           <div class="scale-quote__mark">
-            <UIcon name="i-lucide-bot" />
+            <img
+              src="/img/home/bot-mascot.webp"
+              width="34"
+              height="34"
+              loading="lazy"
+              alt=""
+            >
           </div>
           <span>Bot Platform</span>
         </div>
@@ -59,12 +65,6 @@
   height: 40px;
   border-radius: 12px;
   background: linear-gradient(145deg, rgb(129 140 248 / 35%), rgb(168 85 247 / 25%));
-  color: #ddd6fe;
-}
-
-.scale-quote__mark :deep(svg) {
-  width: 20px;
-  height: 20px;
 }
 
 .scale-quote__body p {

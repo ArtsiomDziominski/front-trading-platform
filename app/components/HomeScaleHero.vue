@@ -3,149 +3,11 @@ const { t } = useI18n()
 const auth = useAuth()
 const appPath = useAppPath()
 
-const canvasRef = useTemplateRef<HTMLCanvasElement>('canvasRef')
-const visualRef = useTemplateRef<HTMLElement>('visualRef')
-
 const primaryCta = computed(() =>
   auth.loggedIn.value
     ? { label: t('home.hero_cta_bots'), to: appPath('/bots') }
     : { label: t('home.hero_cta'), to: appPath('/auth/register') },
 )
-
-let cleanup: (() => void) | null = null
-
-onMounted(() => {
-  const canvasEl = canvasRef.value
-  const wrapEl = visualRef.value
-  if (!canvasEl || !wrapEl) return
-
-  const ctxRaw = canvasEl.getContext('2d')
-  if (!ctxRaw) return
-
-  const canvas = canvasEl
-  const wrap = wrapEl
-  const ctx = ctxRaw
-
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  let width = 0
-  let height = 0
-  let raf = 0
-  const t0 = performance.now()
-  let pointerX = 0
-  let pointerY = 0
-  let targetX = 0
-  let targetY = 0
-
-  type Particle = {
-    theta: number
-    phi: number
-    radius: number
-    size: number
-    hue: number
-    speed: number
-  }
-
-  const particles: Particle[] = []
-  const count = prefersReducedMotion ? 420 : 900
-
-  for (let i = 0; i < count; i++) {
-    const u = Math.random()
-    const v = Math.random()
-    particles.push({
-      theta: 2 * Math.PI * u,
-      phi: Math.acos(2 * v - 1),
-      radius: 0.55 + Math.random() * 0.45,
-      size: 0.6 + Math.random() * 1.8,
-      hue: 220 + Math.random() * 80,
-      speed: 0.15 + Math.random() * 0.35,
-    })
-  }
-
-  function resize() {
-    const rect = wrap.getBoundingClientRect()
-    width = Math.max(320, Math.floor(rect.width))
-    height = Math.max(320, Math.floor(rect.height))
-    canvas.width = Math.floor(width * dpr)
-    canvas.height = Math.floor(height * dpr)
-    canvas.style.width = `${width}px`
-    canvas.style.height = `${height}px`
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  }
-
-  function onPointerMove(event: PointerEvent) {
-    const rect = wrap.getBoundingClientRect()
-    targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2
-    targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2
-  }
-
-  function draw(now: number) {
-    const elapsed = (now - t0) / 1000
-    pointerX += (targetX - pointerX) * 0.06
-    pointerY += (targetY - pointerY) * 0.06
-
-    ctx.clearRect(0, 0, width, height)
-
-    const cx = width * 0.5 + pointerX * 18
-    const cy = height * 0.5 + pointerY * 14
-    const baseR = Math.min(width, height) * 0.34
-
-    const glow = ctx.createRadialGradient(cx, cy, baseR * 0.1, cx, cy, baseR * 2.1)
-    glow.addColorStop(0, 'rgba(147, 112, 255, 0.35)')
-    glow.addColorStop(0.35, 'rgba(59, 130, 246, 0.18)')
-    glow.addColorStop(0.7, 'rgba(14, 165, 233, 0.06)')
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    ctx.fillStyle = glow
-    ctx.fillRect(0, 0, width, height)
-
-    const rotY = prefersReducedMotion ? 0.4 : elapsed * 0.22 + pointerX * 0.35
-    const rotX = 0.35 + pointerY * 0.25
-
-    const sorted = particles.map((p) => {
-      const r = baseR * p.radius
-      const x = r * Math.sin(p.phi) * Math.cos(p.theta + rotY * p.speed)
-      const y = r * Math.cos(p.phi)
-      const z = r * Math.sin(p.phi) * Math.sin(p.theta + rotY * p.speed)
-
-      const y2 = y * Math.cos(rotX) - z * Math.sin(rotX)
-      const z2 = y * Math.sin(rotX) + z * Math.cos(rotX)
-
-      return { x, y: y2, z: z2, size: p.size, hue: p.hue }
-    }).sort((a, b) => a.z - b.z)
-
-    for (const p of sorted) {
-      const depth = (p.z / baseR + 1) * 0.5
-      const alpha = 0.15 + depth * 0.85
-      const size = p.size * (0.55 + depth * 0.9)
-      ctx.beginPath()
-      ctx.fillStyle = `hsla(${p.hue}, 90%, ${55 + depth * 25}%, ${alpha})`
-      ctx.shadowColor = `hsla(${p.hue}, 100%, 70%, ${0.35 + depth * 0.4})`
-      ctx.shadowBlur = 6 + depth * 10
-      ctx.arc(cx + p.x, cy + p.y, size, 0, Math.PI * 2)
-      ctx.fill()
-    }
-
-    ctx.shadowBlur = 0
-    raf = requestAnimationFrame(draw)
-  }
-
-  resize()
-  const ro = new ResizeObserver(resize)
-  ro.observe(wrap)
-  wrap.addEventListener('pointermove', onPointerMove, { passive: true })
-  raf = requestAnimationFrame(draw)
-
-  cleanup = () => {
-    cancelAnimationFrame(raf)
-    ro.disconnect()
-    wrap.removeEventListener('pointermove', onPointerMove)
-  }
-})
-
-onBeforeUnmount(() => {
-  cleanup?.()
-  cleanup = null
-})
 </script>
 
 <template>
@@ -185,14 +47,19 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          ref="visualRef"
           class="scale-hero__visual"
           aria-hidden="true"
         >
-          <canvas
-            ref="canvasRef"
-            class="scale-hero__canvas"
-          />
+          <img
+            class="scale-hero__art"
+            src="/img/home/trading-bot.webp"
+            srcset="/img/home/trading-bot-mobile.webp 560w, /img/home/trading-bot.webp 1120w"
+            sizes="(min-width: 1240px) 605px, (min-width: 960px) 50vw, (min-width: 480px) 440px, calc(100vw - 40px)"
+            width="1120"
+            height="896"
+            fetchpriority="high"
+            alt=""
+          >
         </div>
       </div>
 
@@ -242,7 +109,6 @@ onBeforeUnmount(() => {
 
 .scale-hero__shell {
   position: relative;
-  z-index: 1;
   width: min(1200px, calc(100% - 40px));
   margin: 0 auto;
   display: grid;
@@ -251,6 +117,7 @@ onBeforeUnmount(() => {
 
 .scale-hero__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: clamp(24px, 4vw, 48px);
   min-height: clamp(420px, 58vh, 620px);
@@ -259,6 +126,7 @@ onBeforeUnmount(() => {
 .scale-hero__copy {
   display: grid;
   gap: 22px;
+  min-width: 0;
   max-width: 560px;
   animation: heroRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -267,10 +135,11 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 0.08em;
   margin: 0;
-  font-size: clamp(3rem, 7.2vw, 5rem);
+  font-size: clamp(2.75rem, 5vw, 3.75rem);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
 }
 
 .scale-hero__subtitle {
@@ -312,14 +181,13 @@ onBeforeUnmount(() => {
 .scale-hero__visual {
   position: relative;
   width: 100%;
-  min-height: clamp(320px, 48vw, 540px);
-  animation: heroFade 1.2s ease both;
+  mix-blend-mode: screen;
 }
 
-.scale-hero__canvas {
+.scale-hero__art {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .scale-hero__partners {
@@ -361,11 +229,6 @@ onBeforeUnmount(() => {
   }
 }
 
-@keyframes heroFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @media (min-width: 960px) {
   .scale-hero__grid {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
@@ -377,10 +240,19 @@ onBeforeUnmount(() => {
     min-height: auto;
   }
 
+  .scale-hero__visual {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+
   .scale-hero__copy {
     text-align: center;
     justify-items: center;
     max-width: none;
+  }
+
+  .scale-hero__title {
+    font-size: clamp(1.75rem, 9.4vw, 3.7rem);
   }
 
   .scale-hero__subtitle {
@@ -398,8 +270,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scale-hero__copy,
-  .scale-hero__visual {
+  .scale-hero__copy {
     animation: none;
   }
 }
