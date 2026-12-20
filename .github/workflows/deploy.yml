@@ -12,7 +12,7 @@ concurrency:
   group: deploy-${{ github.ref_name }}
 
 env:
-  DEPLOY_TARGET: root@188.137.236.37
+  DEPLOY_TARGET: root@95.182.90.152
 
 jobs:
   deploy:

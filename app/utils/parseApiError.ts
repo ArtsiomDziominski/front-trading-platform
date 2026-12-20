@@ -9,8 +9,23 @@ export function getApiErrorStatus(error: unknown): number | undefined {
   return err?.statusCode ?? err?.status ?? err?.response?.status
 }
 
+export interface BannedErrorDetail {
+  code: 'USER_BANNED'
+  message?: string
+  reason?: string | null
+}
+
+/** The backend answers 403 `{ detail: { code: 'USER_BANNED', reason } }` to a banned user (login and any API call). */
+export function getBannedDetail(error: unknown): BannedErrorDetail | null {
+  const detail = (error as { data?: { detail?: unknown } })?.data?.detail
+  if (detail && typeof detail === 'object' && !Array.isArray(detail) && (detail as { code?: unknown }).code === 'USER_BANNED') {
+    return detail as BannedErrorDetail
+  }
+  return null
+}
+
 export function parseApiError(error: unknown, fallback: string): string {
-  const err = error as { data?: { detail?: string | ValidationErrorItem[] } }
+  const err = error as { data?: { detail?: string | ValidationErrorItem[] | { message?: string } } }
   const detail = err?.data?.detail
 
   if (!detail) {
@@ -27,6 +42,10 @@ export function parseApiError(error: unknown, fallback: string): string {
       .filter(Boolean)
 
     return messages.length > 0 ? messages.join(', ') : fallback
+  }
+
+  if (typeof detail === 'object' && typeof detail.message === 'string') {
+    return detail.message
   }
 
   return fallback

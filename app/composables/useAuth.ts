@@ -1,5 +1,5 @@
 import type { FetchError } from 'ofetch'
-import { parseApiError } from '~/utils/parseApiError'
+import { getBannedDetail, parseApiError } from '~/utils/parseApiError'
 
 export interface AuthUser {
   id: number
@@ -54,6 +54,7 @@ export const useAuth = () => {
   const config = useRuntimeConfig()
   const baseUrl = config.public.apiBaseUrl
   const nuxtApp = useNuxtApp()
+  const appPath = useAppPath()
 
   const accessToken = useCookie<string | null>('access_token', {
     maxAge: 60 * 15,
@@ -68,6 +69,8 @@ export const useAuth = () => {
   const user = useState<AuthUser | null>('auth_user', () => null)
   const loading = useState<boolean>('auth_loading', () => false)
   const error = useState<string | null>('auth_error', () => null)
+  /** Set when the backend says the account is banned; the login page shows it. */
+  const banNotice = useState<string | null>('auth_ban_notice', () => null)
 
   const loggedIn = computed(() => !!user.value)
 
@@ -90,8 +93,35 @@ export const useAuth = () => {
     return 'An error occurred'
   }
 
+  function bannedMessage(e: unknown): string | null {
+    const banned = getBannedDetail(e)
+    if (!banned) return null
+    const i18n = nuxtApp.$i18n
+    const reason = banned.reason?.trim()
+    if (i18n && typeof i18n.t === 'function') {
+      return reason ? i18n.t('auth.error_banned_reason', { reason }) : i18n.t('auth.error_banned')
+    }
+    return reason ? `Account banned: ${reason}` : 'Account banned'
+  }
+
+  /** A banned user: drop the session and send them to the login page, which shows the reason. */
+  function handleBanned(e: unknown): boolean {
+    const message = bannedMessage(e)
+    if (!message) return false
+    banNotice.value = message
+    user.value = null
+    clearTokens()
+    if (import.meta.client) {
+      const loginPath = appPath('/auth/login')
+      if (nuxtApp.$router.currentRoute.value.path !== loginPath) {
+        void nuxtApp.runWithContext(() => navigateTo(loginPath))
+      }
+    }
+    return true
+  }
+
   function handleAuthError(e: unknown) {
-    error.value = parseApiError(e, authErrorFallback())
+    error.value = bannedMessage(e) ?? parseApiError(e, authErrorFallback())
     throw e
   }
 
@@ -123,9 +153,11 @@ export const useAuth = () => {
         })
         setTokens(data)
         return true
-      } catch {
-        user.value = null
-        clearTokens()
+      } catch (e) {
+        if (!handleBanned(e)) {
+          user.value = null
+          clearTokens()
+        }
         return false
       } finally {
         refreshPromise = null
@@ -147,6 +179,7 @@ export const useAuth = () => {
     try {
       return await request() as T
     } catch (error) {
+      handleBanned(error)
       if (!isUnauthorized(error) || !refreshToken.value || url.includes('/auth/refresh')) {
         throw error
       }
@@ -366,6 +399,7 @@ export const useAuth = () => {
     user,
     loading,
     error,
+    banNotice,
     loggedIn,
     login,
     register,

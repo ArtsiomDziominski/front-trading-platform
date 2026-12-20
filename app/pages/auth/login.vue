@@ -18,6 +18,10 @@ const browserCredentials = useBrowserCredentials()
 const showTelegram = computed(() => Boolean(config.public.telegramBotUsername?.trim()))
 
 onMounted(async () => {
+  if (auth.banNotice.value) {
+    formError.value = auth.banNotice.value
+    auth.banNotice.value = null
+  }
   const saved = await browserCredentials.loadLogin()
   if (saved) {
     email.value = saved.email
