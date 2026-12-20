@@ -8,7 +8,15 @@ export interface AuthUser {
   role: 'USER' | 'VIP' | 'SUPPORT' | 'ADMIN' | 'SUPERADMIN'
   is_active: boolean
   telegram_notifications_enabled: boolean
+  /** false until the user opens the link from the confirmation email */
+  email_verified?: boolean
+  /** the backend blocks adding exchange API keys until the email is confirmed */
+  email_verification_required?: boolean
 }
+
+export type ResendVerificationResult =
+  | { ok: true }
+  | { ok: false, retryAfterSec?: number, message: string }
 
 export interface UserUpdatePayload {
   name?: string | null
@@ -298,6 +306,39 @@ export const useAuth = () => {
     }
   }
 
+  /** Confirms the email by the token from the link. Throws with `error` set on an invalid or expired link. */
+  async function verifyEmail(token: string) {
+    loading.value = true
+    error.value = null
+
+    try {
+      await $fetch(`${baseUrl}/auth/verify-email`, {
+        method: 'POST',
+        body: { token },
+      })
+      if (user.value) user.value = { ...user.value, email_verified: true }
+    } catch (e) {
+      handleAuthError(e)
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function resendVerificationEmail(): Promise<ResendVerificationResult> {
+    try {
+      await authFetch(`${baseUrl}/auth/verify-email/resend`, { method: 'POST' })
+      return { ok: true }
+    } catch (e) {
+      const fe = e as FetchError
+      const retry = Number(fe?.response?.headers?.get?.('retry-after'))
+      return {
+        ok: false,
+        retryAfterSec: fe?.response?.status === 429 && retry > 0 ? retry : undefined,
+        message: parseApiError(e, authErrorFallback()),
+      }
+    }
+  }
+
   async function updateProfile(payload: UserUpdatePayload) {
     loading.value = true
     error.value = null
@@ -335,6 +376,8 @@ export const useAuth = () => {
     loginWithTelegram,
     requestPasswordReset,
     confirmPasswordReset,
+    verifyEmail,
+    resendVerificationEmail,
     updateProfile,
     authHeaders,
     authFetch,
