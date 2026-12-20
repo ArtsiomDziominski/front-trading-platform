@@ -136,6 +136,8 @@ onMounted(() => {
       </div>
     </header>
 
+    <EmailVerifyBanner />
+
     <div class="app-shell__content">
       <slot />
     </div>

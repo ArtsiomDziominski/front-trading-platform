@@ -1543,7 +1543,19 @@
     "error_email_invalid": "Неверный формат email",
     "error_banned": "Аккаунт заблокирован администратором.",
     "error_banned_reason": "Аккаунт заблокирован администратором. Причина: {reason}",
-    "error_password_min": "Пароль минимум 8 символов"
+    "error_password_min": "Пароль минимум 8 символов",
+    "verify_email_title": "Подтверждение email",
+    "verify_email_checking": "Проверяем ссылку…",
+    "verify_email_success": "Email подтверждён. Спасибо!",
+    "verify_email_invalid": "Ссылка недействительна. Возможно, вы уже запросили новое письмо.",
+    "verify_email_expired": "Срок действия ссылки истёк. Отправьте письмо ещё раз.",
+    "verify_email_no_token": "В ссылке нет токена. Откройте ссылку из письма целиком.",
+    "verify_email_to_bots": "К ботам",
+    "verify_email_banner": "Подтвердите email: мы отправили письмо со ссылкой на {email}.",
+    "verify_email_banner_required": "Подтвердите email, чтобы подключить биржу: письмо со ссылкой отправлено на {email}.",
+    "verify_email_resend": "Отправить ещё раз",
+    "verify_email_resent": "Письмо отправлено. Проверьте почту и папку «Спам».",
+    "verify_email_resend_wait": "Повторно отправить можно через {sec} с."
   },
   "common": {
     "loading": "Загрузка...",
