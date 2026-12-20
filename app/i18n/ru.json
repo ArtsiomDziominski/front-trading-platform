@@ -1541,6 +1541,8 @@
     "error_unknown": "Произошла ошибка",
     "error_required": "Обязательное поле",
     "error_email_invalid": "Неверный формат email",
+    "error_banned": "Аккаунт заблокирован администратором.",
+    "error_banned_reason": "Аккаунт заблокирован администратором. Причина: {reason}",
     "error_password_min": "Пароль минимум 8 символов"
   },
   "common": {
