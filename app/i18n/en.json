@@ -1535,7 +1535,19 @@
     "error_unknown": "An error occurred",
     "error_required": "Required field",
     "error_email_invalid": "Invalid email format",
-    "error_password_min": "Password must be at least 8 characters"
+    "error_password_min": "Password must be at least 8 characters",
+    "verify_email_title": "Email confirmation",
+    "verify_email_checking": "Checking the link…",
+    "verify_email_success": "Your email is confirmed. Thank you!",
+    "verify_email_invalid": "This link is not valid. You may have requested a newer email.",
+    "verify_email_expired": "This link has expired. Send the email again.",
+    "verify_email_no_token": "The link has no token. Open the full link from the email.",
+    "verify_email_to_bots": "Go to bots",
+    "verify_email_banner": "Confirm your email: we sent a link to {email}.",
+    "verify_email_banner_required": "Confirm your email to connect an exchange: we sent a link to {email}.",
+    "verify_email_resend": "Send again",
+    "verify_email_resent": "Email sent. Check your inbox and the spam folder.",
+    "verify_email_resend_wait": "You can send it again in {sec} s."
   },
   "common": {
     "loading": "Loading...",
