@@ -182,6 +182,7 @@
     "status_stopped": "Остановлен",
     "status_closed": "Закрыт",
     "status_error": "Ошибка",
+    "status_active_error": "Активен · ошибка",
     "engine_state_init": "Инициализация",
     "engine_state_running": "Работает",
     "engine_state_stopped": "Движок остановлен",
