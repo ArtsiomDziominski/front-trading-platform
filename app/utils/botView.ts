@@ -85,6 +85,7 @@ export function hasLivePosition(bot: Pick<BotListItem, 'position_size' | 'lifecy
 
 export type BotStatusKey =
   | 'error'
+  | 'active_error'
   | 'closed'
   | 'stopped'
   | 'starting'
@@ -103,6 +104,7 @@ export interface BotStatusView {
 
 const STATUS_VIEWS: Record<BotStatusKey, BotStatusView> = {
   error: { key: 'error', labelKey: 'bots.status_error', live: false, tone: 'error' },
+  active_error: { key: 'active_error', labelKey: 'bots.status_active_error', live: true, tone: 'error' },
   closed: { key: 'closed', labelKey: 'bots.status_closed', live: false, tone: 'muted' },
   stopped: { key: 'stopped', labelKey: 'bots.status_stopped', live: false, tone: 'muted' },
   starting: { key: 'starting', labelKey: 'bots.status_starting', live: true, tone: 'warning' },
@@ -114,13 +116,16 @@ const STATUS_VIEWS: Record<BotStatusKey, BotStatusView> = {
 
 /**
  * One status for a bot: the engine error wins, then the lifecycle (stopped / closed),
- * then the engine state of an active bot. An active anti-martingale bot without a position
+ * then the engine state of an active bot. An active bot in error is still running (the engine
+ * retries every tick), so it reads «active, with an error», not as a stopped bot. An active anti-martingale bot without a position
  * is waiting for the breakout signal.
  */
 export function botStatusView(
   bot: Pick<BotListItem, 'bot_type' | 'lifecycle_status' | 'engine_state' | 'position_size'>,
 ): BotStatusView {
-  if (bot.engine_state === 'ERROR') return STATUS_VIEWS.error
+  if (bot.engine_state === 'ERROR') {
+    return bot.lifecycle_status === 'ACTIVE' ? STATUS_VIEWS.active_error : STATUS_VIEWS.error
+  }
   if (bot.lifecycle_status === 'CLOSED') return STATUS_VIEWS.closed
   if (bot.lifecycle_status === 'STOPPED') return STATUS_VIEWS.stopped
   if (bot.engine_state === 'INIT') return STATUS_VIEWS.starting
@@ -149,7 +154,7 @@ export function pnlTone(value: number | null | undefined): PnlTone {
 
 export interface BotsSummary {
   total: number
-  /** Active bots whose engine is not in error. */
+  /** Active bots, those in error included: the engine keeps retrying them. */
   running: number
   /** Active bots with an open position; stopped bots' snapshots are frozen and not counted. */
   inPosition: number
@@ -167,7 +172,7 @@ export function summarizeBots(bots: BotListItem[]): BotsSummary {
 
   for (const bot of bots) {
     if (bot.engine_state === 'ERROR') attention += 1
-    else if (bot.lifecycle_status === 'ACTIVE') running += 1
+    if (bot.lifecycle_status === 'ACTIVE') running += 1
 
     if (hasLivePosition(bot)) {
       inPosition += 1

@@ -591,7 +591,9 @@ const menuItems = computed<MenuItem[][]>(() => {
   animation: bot-tile-pulse 2.4s ease-in-out infinite;
 }
 
-.bot-tile__status--live .bot-tile__dot {
+.bot-tile__status--live .bot-tile__dot,
+.bot-tile__status--error .bot-tile__dot {
+  /* the dot means the engine is running; an active bot in error keeps a green dot beside its red label */
   background: var(--color-up);
 }
 

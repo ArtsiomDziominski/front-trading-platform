@@ -182,6 +182,7 @@
     "status_stopped": "Stopped",
     "status_closed": "Closed",
     "status_error": "Error",
+    "status_active_error": "Active · error",
     "engine_state_init": "Initializing",
     "engine_state_running": "Running",
     "engine_state_stopped": "Engine stopped",
