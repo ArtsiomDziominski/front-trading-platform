@@ -28,6 +28,14 @@ const actions = useBotActions(() => props.bot, {
   },
 })
 
+const { t } = useI18n()
+/** A key problem is fixed in the API key settings: link there from the error. */
+const engineErrorActions = computed(() =>
+  actions.engineErrorView?.keySettings
+    ? [{ label: t('bots.engine_error_open_keys'), to: appPath('/settings#api-keys'), color: 'error' as const, variant: 'outline' as const }]
+    : undefined,
+)
+
 const isAntiMartingale = computed(() => props.bot.bot_type === 'ANTI_MARTINGALE_FUTURES')
 const isTrend = computed(() => isTrendFuturesBot(props.bot))
 const isDcaSpot = computed(() => props.bot.bot_type === 'DCA_SPOT')
@@ -43,14 +51,25 @@ const hasGridCycles = computed(() => isGridFutures.value && props.bot.cycle_stat
     <BotDetailHeader :bot="bot" :actions="actions" />
 
     <UAlert
-      v-if="actions.engineError"
+      v-if="actions.engineErrorHuman"
       color="error"
       variant="subtle"
       icon="i-lucide-circle-alert"
-      :title="$t('bots.detail_engine_error')"
-      :description="actions.engineError"
+      :title="actions.engineErrorHuman.title"
+      :actions="engineErrorActions"
       class="bot-detail-view__alert"
-    />
+    >
+      <template #description>
+        <p class="bot-detail-view__error-action">{{ actions.engineErrorHuman.action }}</p>
+        <p v-if="bot.lifecycle_status === 'ACTIVE'" class="bot-detail-view__error-retry">
+          {{ $t('bots.engine_error_retrying') }}
+        </p>
+        <details class="bot-detail-view__error-details">
+          <summary>{{ $t('bots.engine_error_details') }}</summary>
+          <p>{{ actions.engineError }}</p>
+        </details>
+      </template>
+    </UAlert>
     <UAlert
       v-if="actions.actionError"
       color="error"
@@ -123,6 +142,28 @@ const hasGridCycles = computed(() => isGridFutures.value && props.bot.cycle_stat
 </template>
 
 <style scoped>
+.bot-detail-view__error-action,
+.bot-detail-view__error-retry {
+  margin: 0 0 6px;
+}
+
+.bot-detail-view__error-retry {
+  opacity: 0.8;
+}
+
+.bot-detail-view__error-details summary {
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.bot-detail-view__error-details p {
+  margin: 6px 0 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  opacity: 0.85;
+}
+
 .bot-detail-view {
   display: flex;
   flex-direction: column;

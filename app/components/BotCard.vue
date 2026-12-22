@@ -354,9 +354,9 @@ const menuItems = computed<MenuItem[][]>(() => {
       </div>
     </dl>
 
-    <!-- Inline, not a tooltip: tooltips never open on touch. The full text is on the bot page -->
-    <p v-if="actions.engineError" class="bot-tile__engine-error" :title="actions.engineError">
-      {{ actions.engineError }}
+    <!-- Inline, not a tooltip: tooltips never open on touch. What to do and the raw text are on the bot page -->
+    <p v-if="actions.engineErrorHuman" class="bot-tile__engine-error" :title="actions.engineErrorHuman.title">
+      {{ actions.engineErrorHuman.title }}
     </p>
 
     <p v-if="actions.actionError" class="bot-tile__action-error" role="alert">
