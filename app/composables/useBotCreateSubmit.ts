@@ -1,4 +1,5 @@
 import type { BotCreate } from '#shared/types/bot'
+import { describeEngineError, engineErrorMessages } from '~/utils/engineError'
 
 /**
  * Submit flow shared by every create form: base checks, POST /bots, the engine warning and the
@@ -43,7 +44,11 @@ const appPath = useAppPath()
 
       if (bot.engine_state === 'ERROR' && bot.engine_error) {
         createdBotId.value = bot.id
-        engineWarning.value = t('bots.create_engine_warning', { error: bot.engine_error })
+        const view = describeEngineError(bot.engine_error)
+        const human = view ? engineErrorMessages(view, t) : null
+        engineWarning.value = t('bots.create_engine_warning', {
+          error: human ? `${human.title}. ${human.action}` : bot.engine_error,
+        })
         return
       }
 

@@ -1,6 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { StopLossMode, TakeProfitMode, type BotListItem } from '#shared/types/bot'
 import { engineErrorText } from '~/utils/botView'
+import { describeEngineError, engineErrorMessages } from '~/utils/engineError'
 import { isMixedConfig } from '~/utils/mixedGrid'
 import { formatOrderSizeBadge } from '~/utils/orderSize'
 import { formatStopLossBadge, parseStopLoss } from '~/utils/stopLoss'
@@ -54,7 +55,13 @@ export function useBotActions(
 
   const isBusy = computed(() => isBotActionLoading(bot.value.id))
   const actionError = computed(() => getBotActionError(bot.value.id))
+  /** The engine's raw error line (technical details). */
   const engineError = computed(() => engineErrorText(bot.value))
+  /** The same error for the user: what happened, what to do, whether the fix is in the API key settings. */
+  const engineErrorView = computed(() => describeEngineError(engineError.value))
+  const engineErrorHuman = computed(() =>
+    engineErrorView.value ? engineErrorMessages(engineErrorView.value, t) : null,
+  )
 
   const takeProfitLabel = computed(() => formatTakeProfitBadge(bot.value.config, t))
   const hasTakeProfit = computed(() => parseTakeProfit(bot.value.config).mode !== TakeProfitMode.Off)
@@ -223,6 +230,8 @@ export function useBotActions(
     isBusy,
     actionError,
     engineError,
+    engineErrorView,
+    engineErrorHuman,
     takeProfitLabel,
     hasTakeProfit,
     stopLossLabel,
